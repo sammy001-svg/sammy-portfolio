@@ -14,6 +14,9 @@ require ROOT . '/app/office/ui.php';
 require ROOT . '/app/office/form.php';
 require ROOT . '/app/office/cards.php';
 require ROOT . '/app/office/notify.php';
+require ROOT . '/app/report.php';
+require ROOT . '/app/office/staff.php';
+require ROOT . '/app/office/words.php';
 require ROOT . '/app/office/actions.php';
 boot();
 upgrade();
@@ -30,7 +33,7 @@ $id = (int) ($_GET['id'] ?? 0);
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 
 // ---- Sign in ----
-$user = isset($_SESSION['uid']) ? row('SELECT * FROM {users} WHERE id=?', [$_SESSION['uid']]) : null;
+$user = isset($_SESSION['uid']) ? row('SELECT * FROM {users} WHERE id=? AND active=1', [$_SESSION['uid']]) : null;
 if ($user && (time() - ($_SESSION['seen'] ?? 0) > 7200 || !hash_equals($_SESSION['pw'] ?? '', hash('sha256', $user['password_hash'])))) {
     $_SESSION = [];
     $user = null;
@@ -47,6 +50,12 @@ if (!$user) {
 }
 if ($p !== 'due') $_SESSION['seen'] = time(); // the background check must not keep a session alive
 if ($post) csrf_check();
+$GLOBALS['me'] = $user;
+if (!may_open($p, $user) || ($post && $a === 'delete' && !$user['owner'] && !$user['can_delete'])) {
+    http_response_code(403);
+    if (is_popup() || $post) exit('You are not allowed to do this. Ask ' . setting('name') . ' if you need it.');
+    $_GET = ['p' => 'dashboard']; view('denied', [], 'Not allowed'); exit;
+}
 
 switch ($p) {
     case 'logout':
@@ -55,7 +64,7 @@ switch ($p) {
     case 'due': // polled by the open page for on-screen alerts
         header('Content-Type: application/json');
         $now = new DateTimeImmutable();
-        $due = array_filter(agenda($now->modify('-2 minutes'), $now->modify('+1 second')), fn($x) => !$x['allDay']);
+        $due = array_filter(my_agenda($now->modify('-2 minutes'), $now->modify('+1 second')), fn($x) => !$x['allDay']);
         $out = json_encode(array_values(array_map(fn($x) => ['title' => $x['title'], 'at' => $x['at']->format('H:i'), 'key' => $x['url'] . $x['at']->format('c')], $due)));
         // Without a cron job, the open office sends the reminders itself.
         if (strtotime(setting('cron_last') ?: '2000-01-01') < time() - 600) { session_write_close(); run_reminders(); }
@@ -80,6 +89,15 @@ switch ($p) {
     case 'messages': messages($post, $id); exit;
     case 'site': site($post); exit;
     case 'account': account($post, $user); exit;
+    case 'staff': staff($post, $a, $id); exit;
+    case 'password': my_password($post, $user); exit;
+    case 'languages': languages($post, $a); exit;
+    case 'visitors':
+        if ($post) { set_setting('visits_off', setting('visits_off') === '1' ? '' : '1'); go('?p=visitors'); }
+        view('visitors', [], 'Visitors'); exit;
+    case 'reports':
+        if ($a === 'export') { report_csv(is_string($_GET['m'] ?? null) ? $_GET['m'] : ''); exit; }
+        view('reports', [], 'Reports'); exit;
 }
 
 $m = module($p);

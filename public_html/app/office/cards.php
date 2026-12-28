@@ -47,7 +47,7 @@ function money_tiles(): string
         . tile('k-in', 'trending-up', 'Income this month', money($in), $cmp('incomes', 'received_on'), '?p=incomes', array_column($m, 'in'))
         . tile('k-out', 'wallet', 'Spent this month', money($out), $cmp('expenses', 'spent_on'), '?p=expenses', array_column($m, 'out'))
         . tile('k-left', 'piggy-bank', 'Left this month', ($left < 0 ? '−' : '') . money(abs($left)), $in > 0 ? ($left >= 0 ? round($left / $in * 100) . '% of income kept' : 'You have spent more than you earned') : 'No income recorded yet', '?p=money', array_map(fn($x) => $x['in'] - $x['out'], $m))
-        . tile('k-net', 'landmark', 'Net worth', ($n['net'] < 0 ? '−' : '') . money(abs($n['net'])), 'Assets, savings and money owed, less debts', '?p=life') . '</section>';
+        . (!sees('life') ? '' : tile('k-net', 'landmark', 'Net worth', ($n['net'] < 0 ? '−' : '') . money(abs($n['net'])), 'Assets, savings and money owed, less debts', '?p=life')) . '</section>';
 }
 
 function short(float $n): string { return $n >= 1e6 ? round($n / 1e6, 2) . 'M' : ($n >= 1000 ? round($n / 1000, 2) . 'k' : (string) round($n)); }

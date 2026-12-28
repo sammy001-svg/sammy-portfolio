@@ -19,8 +19,10 @@ $auto = '<h3>Automatic sending</h3><p>' . ($fresh ? badge('On', 'good') . ' Last
 <?= $box('email', 'mail', 'Email', ['Mail server' => $set(setting('smtp_host'), 'Basic server mail'), 'Mailbox' => $set(setting('smtp_user')), 'Send from' => $set(setting('mail_from'))]) ?>
 <?= $box('mpesa', 'smartphone', 'M-Pesa', ['Status' => mpesa_ready() ? badge(setting('pay_env') === 'sandbox' ? 'Practice mode' : 'On', setting('pay_env') === 'sandbox' ? 'warn' : 'good') : badge('Not set up', 'warn'), 'Business number' => $set(setting('pay_short')), 'One soda' => 'KES ' . e(setting('soda_price', '100'))]) ?>
 <?= $box('bank', 'landmark', 'Bank details', ['Bank' => $set(setting('bank_name')), 'Account' => $set(setting('bank_account'))]) ?>
+<?php $bk = book_set() ?>
+<?= $box('booking', 'calendar-clock', 'Call booking', ['Visitors can book' => $bk['on'] ? badge('On', 'good') . ' <a href="../' . page_link('book') . '" target="_blank">See the page</a>' : badge('Off', 'warn'), 'Days' => e(implode(', ', array_map(fn($x) => substr(BOOK_DAYS[$x], 0, 3), $bk['days']))), 'Hours' => e("{$bk['from']} to {$bk['to']}"), 'Each call' => $bk['len'] . ' minutes']) ?>
 <?= $box('money', 'banknote', 'Currencies', ['Main currency' => e(base_cur())] + $rates) ?>
-<?= $box('login', 'lock', 'Login', ['Username' => e($user['username']), 'Password' => '••••••••••']) ?>
+<?= $box('login', 'lock', 'Login', ['Username' => e($user['username']), 'Password' => '••••••••••', 'Other people' => '<a href="?p=staff">Give someone a login</a>']) ?>
 <section class="card setbox" id="app"><header><span class="tile"><?= icon('download') ?></span><h2>Install as an app</h2><button type="button" class="btn primary" data-install hidden>Install</button></header>
 <ul class="plain"><li><b>Android:</b> open this page in Chrome, tap the ⋮ menu, then <b>Install app</b> or <b>Add to Home screen</b>.</li><li><b>iPhone and iPad:</b> open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li><b>Computer:</b> open this page in Chrome or Edge and click the install icon in the address bar.</li></ul>
 <?php if (!is_https() && !preg_match('/^(localhost|127\.0\.0\.1)(:|$)/', $_SERVER['HTTP_HOST'] ?? '')): ?><p class="flash bad"><?= icon('circle-alert') ?>Installing needs https. Turn on AutoSSL in cPanel, then open the https address.</p><?php endif ?></section>

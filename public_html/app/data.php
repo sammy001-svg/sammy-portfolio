@@ -84,6 +84,14 @@ function goal_progress(int $id): array
     return [(int) $r['d'], (int) $r['n'], $r['n'] ? $r['d'] / $r['n'] * 100 : 0];
 }
 
+/** May the person using the office see this part? Everything, when it is the owner or the timed job. */
+function sees(string $area): bool { $me = $GLOBALS['me'] ?? null; return !$me || $me['owner'] || in_array($area, explode(',', $me['areas']), true); }
+/** The dates this person may see. */
+function my_agenda(DateTimeImmutable $from, DateTimeImmutable $to): array
+{
+    return array_values(array_filter(agenda($from, $to), function ($x) { parse_str(ltrim($x['url'], '?'), $u); return sees(area($u['p'])); }));
+}
+
 /** Everything with a date, merged: schedule, reminders, tasks, payments due, birthdays, goals. */
 function agenda(DateTimeImmutable $from, DateTimeImmutable $to): array
 {
@@ -96,6 +104,7 @@ function agenda(DateTimeImmutable $from, DateTimeImmutable $to): array
 
     foreach (rows("SELECT * FROM {events} WHERE start_at < ? AND (repeats<>'none' OR start_at >= ?)", [$t, $f]) as $r)
         foreach (occurrences($r['start_at'], $r['repeats'], $r['repeat_until'], $from, $to) as $o) $add($o, false, 'event', $r['title'], "?p=events&a=edit&id={$r['id']}", $r['location']);
+    foreach (rows("SELECT * FROM {bookings} WHERE status='confirmed' AND start_at >= ? AND start_at < ?", [$f, $t]) as $r) $add(new DateTimeImmutable($r['start_at']), false, 'event', "Call with {$r['name']}", "?p=bookings&a=view&id={$r['id']}", $r['how']);
     foreach (rows("SELECT * FROM {reminders} WHERE done=0 AND due_at < ? AND (repeats<>'none' OR due_at >= ?)", [$t, $f]) as $r)
         foreach (occurrences($r['due_at'], $r['repeats'], null, $from, $to) as $o) $add($o, false, 'reminder', $r['audience'] === 'other' ? 'Message to ' . ($r['to_name'] ?: 'someone') . ": {$r['title']}" : $r['title'], "?p=reminders&a=edit&id={$r['id']}");
     foreach (rows('SELECT * FROM {tasks} WHERE done=0 AND task_date BETWEEN ? AND ?', [$fd, $ld]) as $r) $add(new DateTimeImmutable($r['task_date']), true, 'task', $r['title'], "?p=tasks&a=edit&id={$r['id']}");
@@ -225,7 +234,7 @@ function alerts(): array
     if ($n = (int) val('SELECT COUNT(*) FROM {messages} WHERE is_read=0')) $out[] = ['inbox', 'site', $n === 1 ? '1 new message' : "$n new messages", 'From your website', '?p=messages'];
     foreach (['quotes' => ['quote request', 'receipt'], 'proposals' => ['project proposal', 'handshake']] as $t => [$l, $i]) if ($n = (int) val("SELECT COUNT(*) FROM {{$t}} WHERE status='new'")) $out[] = [$i, 'shop', $n === 1 ? "1 new $l" : "$n new {$l}s", 'From your website', "?p=$t"];
     if ($n = (int) val("SELECT COUNT(*) FROM {gifts} WHERE status='sent'")) $out[] = ['cup-soda', 'shop', $n === 1 ? '1 soda to check in your bank' : "$n sodas to check in your bank", 'Sent by bank transfer', '?p=gifts&f_status=sent'];
-    return $out;
+    return array_values(array_filter($out, fn($x) => sees($x[1])));
 }
 
 /** Search every section. */
@@ -235,7 +244,7 @@ function search_all(string $s): array
     $out = [];
     foreach (array_keys(modules()) as $k) {
         $m = module($k);
-        if (!$m['search'] || isset($m['parent'])) continue;
+        if (!$m['search'] || isset($m['parent']) || !sees(area($k))) continue;
         $w = '(' . implode(' OR ', array_map(fn($c) => "`$c` LIKE ?", $m['search'])) . ')';
         $a = array_fill(0, count($m['search']), $like);
         foreach ($m['scope'] as $c => $v) { $w .= " AND `$c`=?"; $a[] = $v; }
@@ -249,7 +258,7 @@ function search_all(string $s): array
 /** Colour area a page belongs to: plan, money, life or site. */
 function area(string $p): string
 {
-    $fixed = ['dashboard' => 'plan', 'calendar' => 'plan', 'outbox' => 'tell', 'notices' => 'tell', 'money' => 'money', 'life' => 'life', 'website' => 'site', 'site' => 'site', 'seo' => 'site', 'messages' => 'site'];
+    $fixed = ['dashboard' => 'plan', 'calendar' => 'plan', 'outbox' => 'tell', 'notices' => 'tell', 'money' => 'money', 'life' => 'life', 'website' => 'site', 'site' => 'site', 'seo' => 'site', 'messages' => 'site', 'visitors' => 'site', 'languages' => 'site', 'reports' => 'money', 'staff' => 'plan'];
     if (isset($fixed[$p])) return $fixed[$p];
     $m = modules()[$p] ?? null;
     if (isset($m['parent'])) return in_array($m['parent'], ['debts', 'savings'], true) ? 'money' : 'life';

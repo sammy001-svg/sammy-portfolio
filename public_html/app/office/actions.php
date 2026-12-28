@@ -37,6 +37,7 @@ function sign_in(): string
     $pw = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
     $u = row('SELECT * FROM {users} WHERE username=?', [$name]);
     $ok = password_verify($pw, $u['password_hash'] ?? '$2y$10$QFy6KywSp6hUrKwatPgUv.KeY0fQ.7JWmj/mkoe3Qx4V1x/DFa4Ia');
+    if ($u && $ok && !$u['active']) return 'This login has been switched off.';
     if (!$u || !$ok) {
         insert('login_attempts', ['ip' => $ip, 'at' => date('Y-m-d H:i:s')]);
         return 'That username and password do not match.';
@@ -144,6 +145,11 @@ function save_record(array $m, int $id): void
         if (mb_strlen($data['password']) > 60) $err['password'] = 'Use 60 characters or fewer.';
         if (!$err) $data['password'] = seal($data['password']);
     }
+    if ($key === 'bookings' && !$err) {
+        if ($data['phone'] . $data['email'] === '') $err['phone'] = 'Add a phone number or an email.';
+        if ($data['minutes'] <= 0) $data['minutes'] = 30;
+        if (!$old) $data['token'] = bin2hex(random_bytes(10));
+    }
     if ($key === 'links' && $data['kind'] === 'link' && $data['url'] === '' && !isset($err['url'])) $err['url'] = 'Say where this link goes.';
     if ($key === 'skills' && ($data['level'] ?? 0) > 100) $err['level'] = 'Use a level between 0 and 100.';
     if (in_array($key, PAGE_KINDS, true) && !$err) { // each page has an address of its own
@@ -191,6 +197,10 @@ function save_record(array $m, int $id): void
         }
     }
     flash('Saved.');
+    if ($key === 'bookings' && $data['status'] === 'confirmed' && !empty($_POST['tell']) && (!$old || $data['start_at'] !== $old['start_at']) && strtotime($data['start_at']) > time()) {
+        $r = row('SELECT * FROM {bookings} WHERE id=?', [$id]); $n = $old ? 'booking_moved' : 'booking_ok';
+        send_report(book_tell($r, $n, "$n:$id:" . date('YmdHi', strtotime($r['start_at'])), [], notice_by($n) === 'none' ? 'auto' : null), $r['name']);
+    }
     $ways = $key === 'reminders' ? $data['send_by'] : ($key === 'events' && $data['remind'] !== '0' ? $data['remind_by'] : ($key === 'debts_owed' ? $data['auto_remind'] : ''));
     if (in_array($ways, ['sms', 'both'], true) && !sms_ready()) flash('SMS is not set up yet. Add your Shanfix SMS details in Settings.', 'bad');
     if ($key === 'expenses') {
@@ -454,6 +464,7 @@ function account(bool $post, array $user): void
             elseif (!preg_match('/^[\w.@-]{3,60}$/', $s('username'))) flash('Choose a username of at least 3 letters or numbers.', 'bad');
             elseif ($new !== '' && strlen($new) < 10) flash('Use a new password of at least 10 characters.', 'bad');
             elseif ($new !== ($_POST['new2'] ?? '')) flash('The two new passwords do not match.', 'bad');
+            elseif (val('SELECT id FROM {users} WHERE username=? AND id<>?', [$s('username'), $user['id']])) flash('Someone already uses that username.', 'bad');
             else {
                 $hash = $new !== '' ? password_hash($new, PASSWORD_DEFAULT) : $user['password_hash'];
                 update('users', (int) $user['id'], ['username' => $s('username'), 'password_hash' => $hash]);
@@ -495,6 +506,15 @@ function account(bool $post, array $user): void
             elseif (!mpesa_ready()) flash('Saved, but something is still missing. Fill in every box, then test again.', 'bad');
             elseif (daraja_token(true) === '') flash('Saved, but Safaricom refused the consumer key or secret.', 'bad');
             else flash('Saved. Safaricom accepted the key and secret. Send yourself one soda to test the business number and passkey.');
+        } elseif ($s('form') === 'booking') {
+            $t = fn(string $k, string $d) => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $s($k)) ? $s($k) : $d; $from = $t('book_from', '09:00'); $to = $t('book_to', '17:00');
+            $days = array_values(array_intersect(array_keys(BOOK_DAYS), array_map('intval', is_array($_POST['days'] ?? null) ? $_POST['days'] : [])));
+            if (!$days) { flash('Choose at least one day.', 'bad'); go('?p=account#booking'); }
+            if ($to <= $from) { flash('The last time must be later than the first.', 'bad'); go('?p=account#booking'); }
+            set_setting('book_on', $s('book_on') !== '' ? '1' : ''); set_setting('book_days', implode(',', $days)); set_setting('book_from', $from); set_setting('book_to', $to);
+            foreach (['book_len' => [10, 240], 'book_gap' => [0, 120], 'book_notice' => [0, 336], 'book_ahead' => [1, 120]] as $k => [$lo, $hi]) set_setting($k, (string) max($lo, min($hi, (int) $s($k))));
+            set_setting('book_how', mb_substr(implode("\n", array_slice(lines($s('book_how')), 0, 6)), 0, 500) ?: "WhatsApp call\nPhone call"); set_setting('book_text', mb_substr($s('book_text'), 0, 300));
+            flash('Booking settings saved.'); go('?p=account#booking');
         } elseif ($s('form') === 'bank') {
             foreach (['bank_name', 'bank_holder', 'bank_account', 'bank_branch', 'bank_swift'] as $k) set_setting($k, mb_substr($s($k), 0, 120));
             flash('Bank details saved.');
@@ -539,7 +559,7 @@ function outbox(bool $post, string $a, int $id): void
         if (q("UPDATE {outbox} SET status='queued', attempts=0, error='' WHERE id=? AND status='failed'", [$id])->rowCount()) send_report([$id], (string) (val('SELECT IF(to_name<>\'\',to_name,to_addr) FROM {outbox} WHERE id=?', [$id])));
         go('?p=outbox');
     }
-    if ($a === 'debt' && $id && ($r = row("SELECT * FROM {debts} WHERE id=? AND direction='owed'", [$id]))) {
+    if ($a === 'debt' && $id && sees('money') && ($r = row("SELECT * FROM {debts} WHERE id=? AND direction='owed'", [$id]))) {
         $by = $s('by') === 'email' ? 'email' : 'sms';
         $ids = debt_notice($r, debt_state($r), $by, "debtnow:$id:" . date('YmdHis'));
         $ids ? send_report($ids, $r['person']) : flash('Add their ' . ($by === 'sms' ? 'phone number' : 'email') . ' first.', 'bad');

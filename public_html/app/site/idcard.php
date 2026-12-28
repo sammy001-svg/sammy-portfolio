@@ -8,6 +8,6 @@
 <?php if (setting('company')): ?><div><dt>Company</dt><dd><?= e(setting('company')) ?></dd></div><?php endif ?>
 <?php if (setting('location')): ?><div><dt>Location</dt><dd><?= e(setting('location')) ?></dd></div><?php endif ?>
 <?php if (setting('email')): ?><div><dt>Email</dt><dd><a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></dd></div><?php endif ?></dl>
-<button class="key theme" data-theme-toggle aria-label="Switch between dark and light"><?= icon('sun') ?></button>
+<?= lang_picker() ?><button class="key theme" data-theme-toggle aria-label="Switch between dark and light"><?= icon('sun') ?></button>
 </header>
 <?php if (empty($noHub)) require ROOT . '/app/site/hub.php' ?>

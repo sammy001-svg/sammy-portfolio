@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 require ROOT . '/app/docs.php';
 boot();
+$GLOBALS['no_lang'] = true; $noCount = true; // private: shown as it was written, and not counted
 require ROOT . '/app/site/common.php';
 header('Cache-Control: private, no-store');
 header('X-Robots-Tag: noindex, nofollow, noarchive');

@@ -6,7 +6,7 @@ const said = (box, title, text, chat) => {
   d.innerHTML = '<span class="ring done"></span><h3 tabindex="-1"></h3><p></p>';
   $('h3', d).textContent = title; $('p', d).textContent = text;
   $('.ring', d).append(sign('check'));
-  if (chat) { const a = Object.assign(document.createElement('a'), { className: 'btn fill', href: chat, target: '_blank', rel: 'noopener', textContent: 'Continue on WhatsApp' }); a.prepend(sign('whatsapp')); d.append(a); }
+  if (chat) { const a = Object.assign(document.createElement('a'), { className: 'btn fill', href: chat, target: '_blank', rel: 'noopener', textContent: T('Continue on WhatsApp') }); a.prepend(sign('whatsapp')); d.append(a); }
   box.after(d); box.hidden = true; $('h3', d).focus(); return d;
 };
 const sign = (n) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); const u = document.createElementNS(s.namespaceURI, 'use'); u.setAttribute('href', `${sprite}#${n}`); s.append(u); return s; };
@@ -17,15 +17,15 @@ $$('form[data-ajax]').forEach((f) => f.addEventListener('submit', async (e) => {
   const wrong = (el, m) => { note.textContent = m; note.classList.add('bad'); if (el && el.offsetParent) { el.setAttribute('aria-invalid', 'true'); el.focus(); } else note.scrollIntoView({ block: 'nearest' }); };
   $$('[aria-invalid]', f).forEach((x) => x.removeAttribute('aria-invalid')); note.classList.remove('bad');
   const miss = $$('input,textarea,select', f).find((x) => x.offsetParent && !x.checkValidity());
-  if (miss) return wrong(miss, miss.validity.valueMissing ? 'Please fill in this box.' : miss.validationMessage);
-  btn.disabled = true; note.textContent = 'Sending…';
+  if (miss) return wrong(miss, miss.validity.valueMissing ? T('Please fill in this box.') : miss.validationMessage);
+  btn.disabled = true; note.textContent = T('Sending…');
   try {
     const j = await (await fetch(f.action, { method: 'POST', body: new FormData(f) })).json();
     note.textContent = '';
     if (!j.ok) wrong(j.field && f.elements[j.field], j.message);
     else if (j.wait) watchSoda(f, j);
-    else { const d = said(f, 'Thank you', j.message, j.chat); f.reset(); f.dispatchEvent(new Event('change')); f.closest('dialog').addEventListener('close', () => { d.remove(); f.hidden = false; }, { once: true }); }
-  } catch { wrong(null, 'That was not sent. Check your connection and try again.'); }
+    else { const d = said(f, T('Thank you'), j.message, j.chat); f.reset(); f.dispatchEvent(new Event('change')); f.closest('dialog').addEventListener('close', () => { d.remove(); f.hidden = false; }, { once: true }); }
+  } catch { wrong(null, T('That was not sent. Check your connection and try again.')); }
   btn.disabled = false;
 }));
 
@@ -51,7 +51,7 @@ if (soda) {
 const watchSoda = async (f, j) => {
   const box = $('[data-wait]'), again = $('[data-again]', box), ring = $('.ring', box), mine = ++turn, end = Date.now() + 100000;
   const tell = (cls, t, m) => { ring.className = `ring ${cls}`; $('h3', box).textContent = t; $('p', box).textContent = m; again.hidden = cls !== 'fail'; $('use', ring).setAttribute('href', `${sprite}#${cls === 'done' ? 'check' : 'smartphone'}`); };
-  f.hidden = true; box.hidden = false; tell('', 'Check your phone', j.message);
+  f.hidden = true; box.hidden = false; tell('', T('Check your phone'), j.message);
   const back = () => { turn++; box.hidden = true; f.hidden = false; };
   again.onclick = back;
   while (turn === mine) {
@@ -59,9 +59,9 @@ const watchSoda = async (f, j) => {
     if (turn !== mine) return;
     let s = null;
     try { s = await (await fetch(`request.php?gift=${j.wait}`)).json(); } catch { /* a weak connection: ask again */ }
-    if (s?.status === 'paid') { tell('done', 'Payment received', s.message + (s.receipt ? ` Receipt ${s.receipt}.` : '')); f.reset(); f.dispatchEvent(new Event('change')); f.closest('dialog').addEventListener('close', back, { once: true }); return; }
-    if (s?.status === 'failed') return tell('fail', 'Not paid', s.message);
-    if (Date.now() > end) return tell('slow', 'Still waiting', 'I have not heard from M-Pesa yet. If you entered your PIN and got a message from M-Pesa, it went through. Do not send it again.');
+    if (s?.status === 'paid') { tell('done', T('Payment received'), s.message + (s.receipt ? ` ${T('Receipt')} ${s.receipt}.` : '')); f.reset(); f.dispatchEvent(new Event('change')); f.closest('dialog').addEventListener('close', back, { once: true }); return; }
+    if (s?.status === 'failed') return tell('fail', T('Not paid'), s.message);
+    if (Date.now() > end) return tell('slow', T('Still waiting'), T('I have not heard from M-Pesa yet. If you entered your PIN and got a message from M-Pesa, it went through. Do not send it again.'));
   }
 };
 
@@ -102,7 +102,7 @@ if (wares.length) {
     const words = (seek?.value || '').toLowerCase().split(/\s+/).filter(Boolean);
     let n = 0;
     wares.forEach((w) => { const on = (!cat || w.dataset.cat === cat) && words.every((x) => w.dataset.text.includes(x)); w.hidden = !on; n += on; });
-    $('.none').hidden = n > 0; $('[data-found]').textContent = `${n} shown`;
+    $('.none').hidden = n > 0; $('[data-found]').textContent = `${n} ${T('shown')}`;
   };
   links.forEach((a) => a.addEventListener('click', (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -118,7 +118,7 @@ if (zoom) {
   const big = $('.view2 [data-zoom]'), list = $$('[data-pic]').map((x) => x.dataset.pic);
   if (!list.length && big) list.push(big.getAttribute('href'));
   let at = 0;
-  const put = (i) => { at = (i + list.length) % list.length; $('img', zoom).src = list[at]; $('img', zoom).alt = `Picture ${at + 1} of ${list.length}`; };
+  const put = (i) => { at = (i + list.length) % list.length; $('img', zoom).src = list[at]; $('img', zoom).alt = `${T('Picture')} ${at + 1} / ${list.length}`; };
   $$('.thumbs [data-pic]').forEach((b) => b.addEventListener('click', () => {
     $$('.thumbs button').forEach((x) => (x === b ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')));
     big.href = b.dataset.pic; $('img', big).src = b.dataset.pic;

@@ -99,8 +99,8 @@ function item_pic(array $x, string $kind, bool $lazy = false): string
 function ware(string $kind, array $x, bool $hide = false): string
 {
     $u = page_link($kind, $x['slug']); $cat = ($x['category'] ?? '') ?: 'Other'; $n = count(item_pics($x)); $sell = $kind !== 'project';
-    return '<article class="ware" data-cat="' . e(slugify($cat)) . '" data-text="' . e(mb_strtolower("{$x['title']} $cat {$x['summary']}")) . '"' . ($hide ? ' hidden' : '') . '><a class="shot" href="' . e($u) . '" tabindex="-1" aria-hidden="true">' . item_pic($x, $kind, true) . ($n > 1 ? '<span class="tagx">' . icon('images') . $n . '</span>' : '') . '</a>'
-        . '<div><p class="cat">' . e($cat) . '</p><h3><a href="' . e($u) . '">' . e($x['title']) . '</a></h3><p class="sum">' . e(snippet($x['summary'] ?: $x['body'], 135)) . '</p>'
+    return '<article class="ware" data-cat="' . e(slugify($cat)) . '" data-text="' . e(mb_strtolower("{$x['title']} $cat {$x['summary']}" . (lang() === 'en' ? '' : ' ' . tt($x['title']) . ' ' . tt($cat) . ' ' . tt($x['summary'])))) . '"' . ($hide ? ' hidden' : '') . '><a class="shot" href="' . e($u) . '" tabindex="-1" aria-hidden="true">' . item_pic($x, $kind, true) . ($n > 1 ? '<span class="tagx">' . icon('images') . $n . '</span>' : '') . '</a>'
+        . '<div><p class="cat">' . e($cat) . '</p><h3><a href="' . e($u) . '">' . e($x['title']) . '</a></h3><p class="sum">' . e(snippet(tt($x['summary']) ?: own_lines($x['body']), 135)) . '</p>'
         . ($sell ? '<p class="cost">' . e(price_text($x)) . (!empty($x['price_note']) && (float) $x['price'] > 0 ? '<small>' . e($x['price_note']) . '</small>' : '') . '</p>' : '')
         . '<p class="does"><a class="btn" href="' . e($u) . '" aria-label="Read more about ' . e($x['title']) . '">Read more</a>' . ($sell ? '<a class="btn fill" href="' . e($u) . '#quote" data-open="quote" data-item="' . e($x['slug']) . '" data-title="' . e($x['title']) . '" data-price="' . e(price_text($x)) . '" aria-label="Get a quote for ' . e($x['title']) . '">Get a quote</a>' : '') . '</p></div></article>';
 }

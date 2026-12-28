@@ -11,16 +11,18 @@ RewriteRule (^|/)\.(?!well-known) - [F,L]
 # Short addresses to share: /links, /cards, /services, /products and /card-your-name
 RewriteRule ^(links|cards|site-map|services|products)$ $1.php [L]
 # A page for each service, project and article, the pictures for shared links, and the files search engines ask for
-RewriteRule ^(service|product|project)-([a-z0-9-]+)$ $1.php?s=$2 [L]
-RewriteRule ^blog-([a-z0-9-]+)$ post.php?s=$1 [L]
+RewriteRule ^(service|product|project)-([a-z0-9-]+)$ $1.php?s=$2 [L,QSA]
+RewriteRule ^blog-([a-z0-9-]+)$ post.php?s=$1 [L,QSA]
 RewriteRule ^og-([a-z0-9-]+)\.jpg$ og.php?k=$1 [L]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteRule ^robots\.txt$ sitemap.php?show=robots [L]
 RewriteRule ^([a-f0-9]{32})\.txt$ sitemap.php?show=key&k=$1 [L]
+RewriteRule ^book$ book.php [L]
+RewriteRule ^book-([a-f0-9]{20})$ book.php?k=$1 [L,QSA]
 RewriteRule ^updates$ updates.php [L]
-RewriteRule ^updates-([a-z0-9]+)$ updates.php?k=$1 [L]
+RewriteRule ^updates-([a-z0-9]+)$ updates.php?k=$1 [L,QSA]
 RewriteRule ^share-([a-f0-9]{28})$ share.php?d=$1 [L,QSA]
-RewriteRule ^card-([a-z0-9-]+)$ cards.php?c=$1 [L]
+RewriteRule ^card-([a-z0-9-]+)$ cards.php?c=$1 [L,QSA]
 </IfModule>
 
 ErrorDocument 404 /404.php

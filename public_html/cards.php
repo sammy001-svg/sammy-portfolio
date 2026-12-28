@@ -38,7 +38,7 @@ $ways = function (array $c): string {
 <div class="face"><?php if ($face): ?><img src="uploads/<?= e($face) ?>" alt="<?= e($who) ?>" width="200" height="200"><?php elseif ($who === $name): echo $mark; else: ?><span class="initial"><?= e(mb_strtoupper(mb_substr($who, 0, 1))) ?></span><?php endif ?></div>
 <div class="who"><h1><?= e($who) ?></h1><p class="role"><?= e($sub) ?></p>
 <div class="links"><?php if ($one): ?><a class="btn fill" href="vcard.php?c=<?= e($one['slug']) ?>"><?= icon('user') ?>Save contact</a><?php endif ?><button class="btn<?= $one ? '' : ' fill' ?>" data-open="share" aria-haspopup="dialog"><?= icon('share-2') ?>Share</button><a class="btn" href="./"><?= icon('house') ?>Website</a></div></div>
-<button class="key theme" data-theme-toggle aria-label="Switch between dark and light"><?= icon('sun') ?></button>
+<?= lang_picker() ?><button class="key theme" data-theme-toggle aria-label="Switch between dark and light"><?= icon('sun') ?></button>
 </header>
 <main id="list" tabindex="-1" class="deck">
 <?php if (!$cards): ?><p class="lead mid"><?= $want !== '' ? 'This card is not available any more.' : 'My digital cards will be here soon.' ?></p><?php endif ?>
@@ -46,7 +46,7 @@ $ways = function (array $c): string {
 <section class="panels bc" data-card="<?= e(slugify($c['name'] . ' ' . $c['company'])) ?>-card" aria-label="Business card of <?= e($c['name']) ?>">
 <?php if (!$one): ?><div class="bc-h"><div><h2><?= e($c['company'] ?: $c['name']) ?></h2><p><?= e(implode(', ', array_filter([$c['name'], $c['job']]))) ?></p></div><a class="btn" href="<?= e(page_link('cards', $c['slug'])) ?>"><?= icon('share-2') ?>Open and share</a></div><?php endif ?>
 <?= $one ? $ways($c) : '' ?>
-<div class="faces"><figure><?= card_svg($c, 'front', $link) ?><figcaption>Front</figcaption></figure><figure><?= card_svg($c, 'back', $link) ?><figcaption>Back</figcaption></figure></div>
+<div class="faces"><figure><?= card_svg($c, 'front', $link) ?><figcaption>Front side</figcaption></figure><figure><?= card_svg($c, 'back', $link) ?><figcaption>Back side</figcaption></figure></div>
 <div class="get"><?php if (!$one): ?><a class="btn fill" href="vcard.php?c=<?= e($c['slug']) ?>"><?= icon('user') ?>Save contact</a><?php endif ?>
 <button class="btn<?= $one ? ' fill' : '' ?>" data-dl="pdf"><?= icon('download') ?>Front and back, PDF</button><button class="btn" data-dl="front"><?= icon('images') ?>Front image</button><button class="btn" data-dl="back"><?= icon('images') ?>Back image</button></div>
 <p class="note" role="status"></p>

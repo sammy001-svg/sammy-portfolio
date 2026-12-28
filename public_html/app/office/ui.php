@@ -11,6 +11,7 @@ function view(string $name, array $vars = [], string $title = ''): void
 
 function post_button(string $url, string $label, string $icon = '', string $cls = 'btn', string $confirm = '', array $extra = []): string
 {
+    if (str_contains($url, 'a=delete') && !($GLOBALS['me']['owner'] ?? 1) && !$GLOBALS['me']['can_delete']) return '';
     $h = '<form method="post" class="inline" action="' . e($url) . '"' . ($confirm ? ' data-confirm="' . e($confirm) . '"' : '') . '>' . csrf_field();
     foreach ($extra as $k => $v) $h .= '<input type="hidden" name="' . e($k) . '" value="' . e($v) . '">';
     $only = str_contains($cls, 'icon-only');
@@ -33,7 +34,7 @@ function head_tile(): string
 {
     $p = is_string($_GET['p'] ?? null) ? $_GET['p'] : 'dashboard';
     $m = modules()[$p] ?? null;
-    $i = $m['icon'] ?? ['calendar' => 'calendar-days', 'messages' => 'inbox', 'outbox' => 'send', 'notices' => 'bell', 'site' => 'globe', 'seo' => 'search', 'account' => 'settings'][$p] ?? 'receipt';
+    $i = $m['icon'] ?? ['calendar' => 'calendar-days', 'messages' => 'inbox', 'outbox' => 'send', 'notices' => 'bell', 'site' => 'globe', 'seo' => 'search', 'account' => 'settings', 'visitors' => 'chart-column', 'reports' => 'file-text', 'languages' => 'languages', 'staff' => 'users'][$p] ?? 'receipt';
     return '<span class="tile big">' . icon($i) . '</span>';
 }
 
@@ -115,7 +116,9 @@ function pick_field(string $f, array $def, $v, string $note, string $wide): stri
 function people_list(): string
 {
     $all = [];
-    foreach (rows("SELECT person n, phone p, email m FROM {debts} UNION SELECT name, phone, email FROM {family} UNION SELECT name, phone, '' FROM {beneficiaries} UNION SELECT to_name, to_phone, to_email FROM {reminders}") as $r) if ($r['n'] !== '' && $r['p'] . $r['m'] !== '') foreach (['p', 'm'] as $k) if ($r[$k] !== '') $all[$r['n']][$k] ??= $r[$k];
+    $from = array_filter(['SELECT to_name n, to_phone p, to_email m FROM {reminders}' => 'plan', 'SELECT name, phone, email FROM {bookings}' => 'plan', 'SELECT person, phone, email FROM {debts}' => 'money', 'SELECT name, phone, email FROM {family}' => 'life', "SELECT name, phone, '' FROM {beneficiaries}" => 'life'], fn($x) => sees($x));
+    if (!$from) return '<datalist id="people"></datalist>';
+    foreach (q(implode(' UNION ', array_keys($from)))->fetchAll(PDO::FETCH_NUM) as [$n, $p, $m]) { $r = compact('n', 'p', 'm'); if ($r['n'] !== '' && $r['p'] . $r['m'] !== '') foreach (['p', 'm'] as $k) if ($r[$k] !== '') $all[$r['n']][$k] ??= $r[$k]; }
     ksort($all);
     $h = '<datalist id="people">';
     foreach ($all as $n => $c) $h .= '<option value="' . e($n) . '" data-phone="' . e($c['p'] ?? '') . '" data-email="' . e($c['m'] ?? '') . '"></option>';

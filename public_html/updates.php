@@ -12,7 +12,7 @@ $old = ['name' => '', 'email' => '', 'phone' => '']; $why = ''; $done = ''; $wro
 
 if ($post && $sub) {
     $col = $sub['ch'] === 'e' ? 'email_on' : 'sms_on';
-    if ($f('do', 5) === 'yes') { update('subscribers', (int) $sub['id'], [$col => 1]); $done = 'on'; }
+    if ($f('do', 5) === 'yes') { if (!$sub['on'] && !$sub['email_on'] && !$sub['sms_on']) count_win('signup'); update('subscribers', (int) $sub['id'], [$col => 1]); $done = 'on'; }
     else { // the same address may be on the list twice
         foreach (rows("SELECT id, email, phone FROM {subscribers} WHERE $col=1") as $r) if ($sub['ch'] === 'e' ? strcasecmp($r['email'], $sub['email']) === 0 : msisdn($r['phone']) === msisdn($sub['phone'])) update('subscribers', (int) $r['id'], [$col => 0]);
         update('subscribers', (int) $sub['id'], [$col => 0]);

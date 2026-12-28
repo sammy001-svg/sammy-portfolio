@@ -76,6 +76,32 @@ The profile card has four buttons: WhatsApp, My Marketplace, Partner and My Proj
 
 For bank transfers fill in Settings, Bank details. A method you have not set up is not shown to visitors. Sodas are not added to your Income page; add them there if you want them counted.
 
+## Visitors
+- Office, Website, **Visitors** shows how many people came, which pages they open, where they come from, and which pages bring messages, quote requests, calls and WhatsApp chats.
+- No cookies are used for counting and no addresses are kept. Robots, your own visits, and people whose browser asks not to be tracked are left out. **Stop counting** turns it off.
+- To see which advert or post works, add `?utm_source=flyer` (any word) to the link you share.
+
+## Booking calls
+- Off until you switch it on: Office, Settings, **Call booking**. Choose days, hours, the length of a call and the ways to talk. The website then shows **Book a call**, at `yourdomain.com/book`.
+- Times in your Schedule are never offered, and two people cannot take the same time. Visitors can cancel from their own private page.
+- You and the visitor get messages when a call is booked, moved or cancelled, and a reminder before it. These need email or SMS and the cron job. Change them under Notifications.
+
+## Case studies and articles
+- In Projects, fill in the problem, what you did, the results (one per line, `40%|fewer missed visits`) and the client's words. Empty parts are not shown.
+- In Blog, give each article a topic. Articles on the same topic are suggested to each other.
+
+## Swahili and Arabic
+- Visitors choose EN, SW or AR on the website. Menus, forms, replies and the first texts of the website are translated in `app/lang/words.php`.
+- When you change or add your own texts, translate them in the office under Website, **Languages**. What is missing shows in English. Each language can be turned off there.
+- Emails, SMS, shared documents and the office are in English.
+
+## Money reports
+Office, Money, **Reports**: a month or a whole year, compared with the one before. Print it, save it as PDF or download a spreadsheet. Last month's totals can also be sent to you on the 1st (see Notifications).
+
+## Staff accounts
+- Office, **People** (in the menu under your picture): give someone a username, a password and only the parts they need. They cannot open, search or export anything else. Deleting records is a separate permission.
+- Your own account is the owner. Only the owner sees Settings and People.
+
 ## Shared documents
 - In the office, open **Shared documents** under Website, add files or write a message, and press **Create link**. Send the link by WhatsApp, SMS or email, or show its QR code. People open it without signing in.
 - Optional for each share: a password, a last day, and view only (no download button). View only discourages copying but cannot fully prevent it.

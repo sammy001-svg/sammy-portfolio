@@ -16,7 +16,7 @@ $pl = '';
 foreach ($photos as $r) $pl .= '<a href="?p=gallery"><img loading="lazy" src="' . e(img_src($r['photo'], true)) . '" alt="' . e($r['caption'] ?: 'Family photo') . '"></a>';
 ?>
 <div class="dash">
-<?= card('Net worth', $worth, 'w4') ?>
+<?= sees('money') ? card('Net worth', $worth, 'w4') : '' ?>
 <?= card('Long-term goals', goal_list(6), 'w4', '?p=goals') ?>
 <?= card('Birthdays', birthday_list(), 'w4', '?p=family', 'Family') ?>
 <?= card('Assets by type', $tl ?: none('No assets recorded.', '?p=assets&a=new', 'Add an asset'), 'w4', '?p=assets') ?>

@@ -1,5 +1,6 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const words = JSON.parse($('#words')?.textContent || '{}'), T = (s) => words[s] || s; // the page's language
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Tabs. The address keeps the open section, so links and the back button work. */
@@ -42,7 +43,7 @@ if (role && !calm) {
 $$('[data-open]').forEach((b) => b.addEventListener('click', (e) => {
   if (e.ctrlKey || e.metaKey || e.shiftKey) return; // some of these are links too: open them in a new tab when asked
   e.preventDefault(); const from = b.closest('dialog'), to = document.getElementById(b.dataset.open), back = $('header > .pb', to);
-  if (back && b.getAttribute('aria-label') !== 'Back') back.hidden = !from;
+  if (back && !b.matches('.pb')) back.hidden = !from;
   from?.close(); to.showModal(); // one pop-up at a time
 }));
 $$('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
@@ -57,14 +58,14 @@ form?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const note = $('.note', form), btn = $('button', form);
   btn.disabled = true;
-  note.textContent = 'Sending…';
+  note.textContent = T('Sending…');
   try {
     const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
     const j = await r.json();
     note.textContent = j.message;
     if (j.ok) form.reset();
   } catch {
-    note.textContent = 'Your message was not sent. Check your connection, or use WhatsApp above.';
+    note.textContent = T('Your message was not sent. Check your connection, or use WhatsApp above.');
   }
   btn.disabled = false;
   note.scrollIntoView({ block: 'nearest' });
@@ -74,13 +75,14 @@ form?.addEventListener('submit', async (e) => {
 document.addEventListener('click', async (e) => {
   const l = e.target.closest('[data-count]');
   if (l && navigator.sendBeacon) { const d = new FormData(); d.append('l', l.dataset.count); navigator.sendBeacon('count.php', d); }
+  if (e.target.closest('a[href*="wa.me/"]') && !e.target.closest('.share') && navigator.sendBeacon) { const d = new FormData(); d.append('w', 1); navigator.sendBeacon('count.php', d); }
   const c = e.target.closest('[data-copy]');
   if (c) {
     const t = $('span', c), was = c.dataset.was ??= t.textContent;
     try { await navigator.clipboard.writeText(c.dataset.copy); } catch {
       const i = Object.assign(document.createElement('textarea'), { value: c.dataset.copy }); c.after(i); i.select(); document.execCommand('copy'); i.remove();
     }
-    t.textContent = 'Copied'; setTimeout(() => { t.textContent = was; }, 1800);
+    t.textContent = T('Copied'); setTimeout(() => { t.textContent = was; }, 1800);
   }
   const n = e.target.closest('[data-native]');
   if (n) navigator.share(JSON.parse(n.dataset.native)).catch(() => {});

@@ -20,7 +20,7 @@ require ROOT . '/app/site/head.php';
 <div class="who"><h1><?= e($name) ?></h1><p class="role" data-roles="<?= e(json_encode($roles)) ?>"><?= e($roles[0] ?? '') ?></p>
 <div class="links"><?php foreach ($social as $s => $u): ?><a class="key" href="<?= e($u) ?>" target="_blank" rel="noopener me" aria-label="<?= $s === 'x' ? 'X' : ucfirst($s) ?>"><?= icon($s === 'x' ? 'x-social' : $s) ?></a><?php endforeach ?>
 <button class="btn fill" data-open="share" aria-haspopup="dialog"><?= icon('share-2') ?>Share</button><a class="btn" href="./"><?= icon('house') ?>Website</a></div></div>
-<button class="key theme" data-theme-toggle aria-label="Switch between dark and light"><?= icon('sun') ?></button>
+<?= lang_picker() ?><button class="key theme" data-theme-toggle aria-label="Switch between dark and light"><?= icon('sun') ?></button>
 </header>
 <main id="list" tabindex="-1">
 <?php if (!$links): ?><p class="lead mid">My links will be here soon.</p><?php endif ?>

@@ -9,6 +9,9 @@ const LOOKS = [
     'news' => ['#0a6f8f', '#7a1fa8', 'Goes to everyone who asked for your updates.', []],
     'subscribers' => ['#0a6f8f', '#2f5a8f', 'Someone who wants to hear from you.', []],
     'notices' => ['#0a6f8f', '#4a33ab', 'Your own words, for every message of this kind.', []],
+    'bookings' => ['#1b6fa8', '#0a7a58', 'A time set aside to talk.', ['minutes', 'notes']],
+    'staff' => ['#3a4668', '#1f2a52', 'Their own login, and only the parts you choose.', []],
+    'languages' => ['#7a1fa8', '#23389a', 'Leave a box empty to show the English.', []],
     'expenses' => ['#bd4d17', '#93264a', 'Record it now, while you remember.', []],
     'limits' => ['#a83a52', '#6b2a7a', 'Decide how much is enough. You will be told when you pass it.', []],
     'incomes' => ['#0b7f62', '#0a5672', 'Every payment that comes in.', []],
@@ -34,7 +37,7 @@ const LOOKS = [
     'quotes' => ['#a3560a', '#6d2f8f', 'Someone wants to know your price.', []],
     'proposals' => ['#8a4a12', '#2f5a8f', 'An idea someone wants to build with you.', []],
     'gifts' => ['#c23a1c', '#8f1f5c', 'A thank you from someone you helped.', []],
-    'projects' => ['#1f5fb8', '#7a2fa0', 'Show off your best work.', ['client', 'year', 'tools', 'link', 'slug', 'seo_title', 'seo_desc', 'sort']],
+    'projects' => ['#1f5fb8', '#7a2fa0', 'Show off your best work.', ['challenge', 'solution', 'results', 'quote', 'quote_by', 'client', 'year', 'tools', 'link', 'slug', 'seo_title', 'seo_desc', 'sort']],
     'experience' => ['#4a3fb0', '#b02a66', 'A line on your resume.', ['sort']],
     'skills' => ['#0a6f8f', '#5a45b8', 'What you do well, and how well.', ['sort']],
     'clients' => ['#2d5f8f', '#23389a', 'Someone who trusted you with their work.', ['link', 'sort']],
@@ -44,7 +47,7 @@ const LOOKS = [
     'account' => ['#3a4668', '#1f2a52', 'Only you can see these settings.', []],
 ];
 /** Forms that need more room to write. */
-const WIDE_FORMS = ['letters', 'posts', 'site', 'projects', 'services', 'products', 'proposals', 'cards', 'news', 'notices'];
+const WIDE_FORMS = ['letters', 'posts', 'site', 'projects', 'services', 'products', 'proposals', 'cards', 'news', 'notices', 'languages'];
 /** The amount comes first on these. */
 const AMOUNT_FIRST = ['expenses', 'incomes', 'payments', 'installments', 'savings_entries', 'limits'];
 
@@ -87,6 +90,8 @@ function pop(string $html, string $back): void
     $user = row('SELECT * FROM {users} WHERE id=?', [$_SESSION['uid']]);
     if ($p === 'account') { view('account', compact('user'), 'Settings'); return; }
     if ($p === 'site') { site(false); return; }
+    if ($p === 'staff') { view('people', [], 'People'); return; }
+    if ($p === 'languages') { view('languages', [], 'Languages'); return; }
     if ($p === 'notices') { notices_page(false, in_array($g['a'] ?? '', ['see'], true) ? 'see' : 'list'); return; }
     if ($p === 'outbox') { view('outbox', [], 'SMS and email'); return; }
     $m = module($p);
@@ -116,7 +121,7 @@ function shortcuts(array $m, array $rec): array
     $s = match ($m['key']) {
         'expenses' => ['spent_on' => ['Today' => $day('today'), 'Yesterday' => $day('yesterday')]], 'incomes' => ['received_on' => ['Today' => $day('today'), 'Yesterday' => $day('yesterday')]],
         'tasks' => ['task_date' => ['Today' => $day('today'), 'Tomorrow' => $day('tomorrow'), 'Next week' => $day('+7 day')]],
-        'reminders' => ['due_at' => $times], 'events' => ['start_at' => $times], 'debts_owe', 'debts_owed' => ['due_date' => $due],
+        'reminders' => ['due_at' => $times], 'events', 'bookings' => ['start_at' => $times], 'debts_owe', 'debts_owed' => ['due_date' => $due],
         'docs' => ['expires_on' => ['1 week' => $day('+7 day'), '1 month' => $day('+1 month'), '3 months' => $day('+3 month')]],
         'savings' => ['target_date' => ['6 months' => $day('+6 month'), '1 year' => $day('+1 year')]], 'goals' => ['target_date' => ['1 year' => $day('+1 year'), '3 years' => $day('+3 year'), '5 years' => $day('+5 year')]],
         default => [],

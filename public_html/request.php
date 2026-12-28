@@ -5,16 +5,16 @@ require __DIR__ . '/app/bootstrap.php';
 require ROOT . '/app/modules.php';
 boot();
 header('Content-Type: application/json'); header('Cache-Control: no-store'); header('X-Robots-Tag: noindex');
-$say = function (bool $ok, string $msg, array $x = []): never { http_response_code($ok ? 200 : 422); exit(json_encode(['ok' => $ok, 'message' => $msg] + $x)); };
+$say = function (bool $ok, string $msg, array $x = []): never { http_response_code($ok ? 200 : 422); exit(json_encode(['ok' => $ok, 'message' => tt($msg)] + $x)); };
 $now = date('Y-m-d H:i:s');
 
 // ---- How is that payment doing? ----
 if (isset($_GET['gift'])) {
     $g = is_string($_GET['gift']) && preg_match('/^[a-f0-9]{32}$/', $_GET['gift']) ? row('SELECT * FROM {gifts} WHERE token=?', [$_GET['gift']]) : null;
-    if (!$g) { http_response_code(404); exit(json_encode(['status' => 'failed', 'message' => 'That payment was not found.'])); }
+    if (!$g) { http_response_code(404); exit(json_encode(['status' => 'failed', 'message' => tt('That payment was not found.')])); }
     if ($g['status'] === 'pending' && $g['checkout_id'] !== '' && strtotime($g['created_at']) < time() - 12
         && q('UPDATE {gifts} SET asked_at=? WHERE id=? AND (asked_at IS NULL OR asked_at<?)', [$now, $g['id'], date('Y-m-d H:i:s', time() - 9)])->rowCount()) { stk_check($g); $g = row('SELECT * FROM {gifts} WHERE id=?', [$g['id']]); }
-    exit(json_encode(['status' => $g['status'], 'message' => $g['status'] === 'paid' ? 'Thank you. Your ' . money($g['amount'], $g['currency']) . ' has arrived.' : $g['problem'], 'receipt' => $g['status'] === 'paid' ? $g['reference'] : '']));
+    exit(json_encode(['status' => $g['status'], 'message' => tt($g['status'] === 'paid' ? 'Thank you. Your ' . money($g['amount'], $g['currency']) . ' has arrived.' : $g['problem']), 'receipt' => $g['status'] === 'paid' ? $g['reference'] : '']));
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { header('Location: ./'); exit; }
 
@@ -53,7 +53,7 @@ if ($what === 'quote') {
     notice('quote_new', ['person' => $d['name'], 'item' => $d['item'], 'contact' => $contact, 'short' => ltrim(mb_substr($sum, mb_strlen($d['item'])), ', ')], "quotes:$id", null, ['rows' => $rows + ['Phone' => $d['phone'], 'Email' => $d['email']], 'quote' => $d['message'], 'reply' => $d['email'], 'button' => ['Reply in my office', office_link("?p=quotes&a=view&id=$id")]]);
     // their own words are never repeated back: the address may belong to someone else
     notice('quote_thanks', ['item' => $x['title'] ?? 'a quotation'], "auto:quote:$id", $d, ['open' => 1, 'rows' => array_combine(['Pieces', 'Your budget', 'Needed by'], $rows), 'button' => ['Visit my marketplace', base_url() . '/' . page_link($kind === 'product' ? 'products' : 'services')]]);
-    send_soon();
+    count_win('quote'); send_soon();
     $say(true, 'Your request has been sent. I will reply with a quotation.', ['chat' => $chat("Hello, I am {$d['name']}. I just asked for a quotation: $sum.")]);
 }
 if ($what === 'proposal') {
@@ -64,7 +64,7 @@ if ($what === 'proposal') {
     $id = insert('proposals', $d);
     notice('proposal_new', ['person' => $d['name'], 'title' => $d['title'], 'contact' => $d['phone'] ?: $d['email']], "proposals:$id", null, ['rows' => ['Company' => $d['company'], 'Type' => $d['type'], 'Start' => d($d['start_on']), 'Takes' => $d['duration'], 'Budget' => $d['budget'] > 0 ? money($d['budget'], $cur) : '', 'Phone' => $d['phone'], 'Email' => $d['email']], 'quote' => $d['goal'], 'reply' => $d['email'], 'button' => ['Read the proposal', office_link("?p=proposals&a=view&id=$id")]]);
     notice('proposal_thanks', [], "auto:proposal:$id", $d, ['open' => 1, 'rows' => ['Type' => $d['type'], 'Proposed start' => d($d['start_on'])], 'button' => ['See my work', base_url() . '/#work']]);
-    send_soon();
+    count_win('proposal'); send_soon();
     $say(true, 'Your proposal has been sent. I will read it and get back to you.', ['chat' => $chat("Hello, I am {$d['name']}. I just sent you a project proposal: {$d['title']}.")]);
 }
 

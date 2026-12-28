@@ -17,6 +17,9 @@ require __DIR__ . '/seo.php';
 require __DIR__ . '/market.php';
 require __DIR__ . '/notices.php';
 require __DIR__ . '/mail.php';
+require __DIR__ . '/i18n.php';
+require __DIR__ . '/visits.php';
+require __DIR__ . '/booking.php';
 
 function config(?string $key = null)
 {

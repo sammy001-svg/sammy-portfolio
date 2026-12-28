@@ -34,7 +34,7 @@ $soda = max(1, (int) setting('soda_price', '100')); $sodaMp = mpesa_ready(); $so
 <dialog id="proposal" class="popup p-proposal roomy" aria-labelledby="proposal-t"><?= $popHead('proposal', 'Project proposal', 'Tell me what you have in mind. I read every one.', 'file-pen-line', 'partner') ?>
 <form class="pbody msg" action="request.php" method="post" data-ajax novalidate><input type="hidden" name="what" value="proposal">
 <h3 class="wide step"><i>1</i>The project</h3>
-<label>Name of the project<input name="title" required maxlength="190"></label><label>Type of project<select name="type"><?php foreach (PROPOSAL_TYPES as $hubT): ?><option><?= $hubT ?></option><?php endforeach ?></select></label>
+<label>Name of the project<input name="title" required maxlength="190"></label><label>Type of project<select name="type"><?php foreach (PROPOSAL_TYPES as $hubT): ?><option value="<?= e($hubT) ?>"><?= $hubT ?></option><?php endforeach ?></select></label>
 <label>Proposed start date<input name="start_on" type="date" required min="<?= date('Y-m-d') ?>"></label><label>How long will it take?<input name="duration" required maxlength="100" placeholder="e.g. 3 months"></label>
 <h3 class="wide step"><i>2</i>Why it matters</h3>
 <label class="wide">What is the project meant to achieve?<textarea name="goal" rows="3" required maxlength="5000"></textarea></label><label class="wide">What are the benefits, and for whom?<textarea name="benefits" rows="3" required maxlength="5000"></textarea></label>

@@ -35,6 +35,11 @@ function queue_due(DateTimeImmutable $now): void
             break;
         }
     }
+    foreach (rows("SELECT * FROM {bookings} WHERE status='confirmed' AND start_at>? AND start_at<=?", [$ts, $now->modify('+3 hour')->format('Y-m-d H:i:s')]) as $r) {
+        $at = strtotime($r['start_at']); $k = "{$r['id']}:" . date('YmdHi', $at);
+        if ($at - $now->getTimestamp() <= 1800) book_tell_me($r, 'booking_soon', "booksoon:$k");
+        if (strtotime($r['created_at']) < $at - 21600) book_tell($r, 'booking_remind', "auto:bookrem:$k", ['open' => 1]); // not when they booked a moment ago
+    }
     $hour = (int) $now->format('G');
     if ($hour >= 9 && $hour < 19) foreach (rows("SELECT * FROM {debts} WHERE status='open'") as $r) {
         $mine = $r['direction'] === 'owe';
@@ -52,6 +57,10 @@ function queue_due(DateTimeImmutable $now): void
     if ($hour >= 9 && notice_by('birthday') !== 'none') foreach (rows('SELECT id, name, birthday FROM {family} WHERE birthday IS NOT NULL') as $r) {
         $t = $now->setTime(0, 0)->modify('+1 day');
         foreach (occurrences($r['birthday'], 'yearly', null, $t, $t->modify('+1 day')) as $o) notice('birthday', ['person' => $r['name'], 'date' => $o->format('j F')], "bday:{$r['id']}:" . $o->format('Y'), null, ['rows' => ['Turns' => (int) $o->format('Y') - (int) substr($r['birthday'], 0, 4)], 'button' => ['Open family', office_link('?p=family')]]);
+    }
+    if ($now->format('j') === '1' && $hour >= (int) setting('digest_hour') && notice_by('report') !== 'none') {
+        $m = $now->modify('-1 month')->format('Y-m'); $x = money_report($m); $left = signed($x['in'] - $x['out']);
+        if ($x['in'] + $x['out'] > 0) notice('report', ['month' => $x['name'], 'in' => money($x['in']), 'out' => money($x['out']), 'left' => $left], "report:$m", null, ['rows' => ['Income' => money($x['in']), 'Spending' => money($x['out']), 'Left over' => $left, 'Most spent on' => (string) array_key_first($x['category'])], 'button' => ['Open the report', office_link("?p=reports&m=$m")]]);
     }
     $today = $now->format('Y-m-d');
     if (notice_by('digest') !== 'none' && $hour >= (int) setting('digest_hour') && setting('digest_last') !== $today) {

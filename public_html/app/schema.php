@@ -3,13 +3,19 @@
 function table_defs(): array
 {
     $sql = ['settings' => 'k VARCHAR(60) PRIMARY KEY, v MEDIUMTEXT NOT NULL',
-        'users' => "id INT AUTO_INCREMENT PRIMARY KEY, username VARCHAR(60) NOT NULL UNIQUE, password_hash VARCHAR(255) NOT NULL, last_login DATETIME NULL",
+        'users' => ['id INT AUTO_INCREMENT PRIMARY KEY', 'username VARCHAR(60) NOT NULL UNIQUE', 'password_hash VARCHAR(255) NOT NULL', 'last_login DATETIME NULL',
+            "`name` VARCHAR(120) NOT NULL DEFAULT ''", '`owner` TINYINT NOT NULL DEFAULT 0', "`areas` VARCHAR(120) NOT NULL DEFAULT ''", '`can_delete` TINYINT NOT NULL DEFAULT 0', '`active` TINYINT NOT NULL DEFAULT 1'],
+        // visitor numbers: "seen" holds scrambled codes that are thrown away after a day, "hits" and "wins" only hold totals
+        'seen' => "day DATE NOT NULL, h CHAR(20) NOT NULL, src VARCHAR(40) NOT NULL DEFAULT '', path VARCHAR(120) NOT NULL DEFAULT '', chat TINYINT NOT NULL DEFAULT 0, PRIMARY KEY (day, h)",
+        'hits' => "day DATE NOT NULL, path VARCHAR(120) NOT NULL, src VARCHAR(40) NOT NULL DEFAULT '', dev VARCHAR(10) NOT NULL DEFAULT '', lang CHAR(2) NOT NULL DEFAULT 'en', title VARCHAR(160) NOT NULL DEFAULT '', n INT NOT NULL DEFAULT 0, people INT NOT NULL DEFAULT 0, PRIMARY KEY (day, path, src, dev, lang)",
+        'wins' => "id INT AUTO_INCREMENT PRIMARY KEY, day DATE NOT NULL, kind VARCHAR(20) NOT NULL, src VARCHAR(40) NOT NULL DEFAULT '', path VARCHAR(120) NOT NULL DEFAULT '', KEY (day)",
+        'translations' => 'lang CHAR(2) NOT NULL, hash CHAR(32) NOT NULL, src MEDIUMTEXT NOT NULL, txt MEDIUMTEXT NOT NULL, PRIMARY KEY (lang, hash)',
         'login_attempts' => 'id INT AUTO_INCREMENT PRIMARY KEY, ip VARCHAR(45) NOT NULL, at DATETIME NOT NULL, KEY (ip, at)',
         'currencies' => 'code CHAR(3) PRIMARY KEY, rate DECIMAL(16,6) NOT NULL DEFAULT 1',
         'messages' => "id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120) NOT NULL, phone VARCHAR(60) NOT NULL DEFAULT '', email VARCHAR(190) NOT NULL DEFAULT '', subject VARCHAR(190) NOT NULL DEFAULT '', body TEXT NOT NULL, ip VARCHAR(45) NOT NULL DEFAULT '', is_read TINYINT NOT NULL DEFAULT 0, created_at DATETIME NOT NULL, KEY (ip, created_at)",
         'outbox' => "id INT AUTO_INCREMENT PRIMARY KEY, channel VARCHAR(10) NOT NULL, to_addr VARCHAR(190) NOT NULL, to_name VARCHAR(255) NOT NULL DEFAULT '', subject VARCHAR(255) NOT NULL DEFAULT '', body MEDIUMTEXT NOT NULL, extra MEDIUMTEXT NULL, origin VARCHAR(120) NULL UNIQUE, status VARCHAR(10) NOT NULL, attempts TINYINT NOT NULL DEFAULT 0, error VARCHAR(255) NOT NULL DEFAULT '', units DECIMAL(8,2) NOT NULL DEFAULT 0, gateway_id VARCHAR(60) NOT NULL DEFAULT '', next_at DATETIME NULL, sent_at DATETIME NULL, created_at DATETIME NOT NULL, KEY (status, next_at)",
     ];
-    $sql = array_map(fn($d) => [$d], $sql);
+    $sql = array_map(fn($d) => (array) $d, $sql);
     foreach (array_keys(modules()) as $key) {
         $m = module($key);
         if (isset($sql[$m['table']])) continue;
@@ -55,6 +61,7 @@ function upgrade(): void
         foreach ($def as $c) if (preg_match('/^`(\w+)` ([^`]+)$/', $c, $x) && !in_array($x[1], $have, true)) $pdo->exec('ALTER TABLE `' . PRE . "$t` ADD COLUMN $c");
     }
     if (!val("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=? AND column_name='extra'", [PRE . 'outbox'])) $pdo->exec('ALTER TABLE `' . PRE . 'outbox` ADD COLUMN extra MEDIUMTEXT NULL AFTER body');
+    if (!val('SELECT COUNT(*) FROM {users} WHERE owner=1')) q('UPDATE {users} SET owner=1 ORDER BY id LIMIT 1'); // the first login is yours
     fill_pages($pdo);
     set_setting('schema', $v);
 }

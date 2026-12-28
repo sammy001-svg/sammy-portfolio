@@ -7,7 +7,7 @@ function icon(string $n, string $cls = ''): string
     return '<svg class="i ' . e($cls) . '" aria-hidden="true"><use href="' . $base . 'assets/icons.svg#' . e($n) . '"></use></svg>';
 }
 
-function lines(string $s): array { return array_values(array_filter(array_map('trim', preg_split('/\R/', $s)), 'strlen')); }
+function lines(string $s): array { return array_values(array_filter(array_map('trim', preg_split('/(?:\r\n|\r|\n)/', $s)), 'strlen')); }
 
 function safe_url(string $u): string { return preg_match('~^(https?://|mailto:|tel:)~i', $u) ? $u : ''; }
 
@@ -37,13 +37,13 @@ function money($n, ?string $cur = null): string
 function rich(string $s): string
 {
     $out = '';
-    foreach (preg_split('/\R{2,}/', trim($s)) as $block) {
+    foreach (preg_split('/(?:\r\n|\r|\n){2,}/', own_lines(trim($s))) as $block) {
         if ($block === '') continue;
         $h = e($block);
         $h = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $h);
         $h = preg_replace('/(?<!\*)\*([^*\n]+)\*(?!\*)/', '<em>$1</em>', $h);
         $h = preg_replace('~\[([^\]\n]+)\]\((https?://[^\s)]+)\)~', '<a href="$2" rel="noopener" target="_blank">$1</a>', $h);
-        $ls = preg_split('/\R/', $h);
+        $ls = preg_split('/(?:\r\n|\r|\n)/', $h);
         if (str_starts_with($ls[0], '## ')) {
             $out .= '<h3>' . substr(array_shift($ls), 3) . '</h3>';
             if (!$ls) continue;
@@ -110,17 +110,18 @@ function page_link(string $page, string $slug = ''): string
     if (isset(PAGE_KINDS[$page])) return $short ? ($page === 'post' ? 'blog' : $page) . "-$slug" : "$page.php?s=$slug";
     if ($page === 'sitemap.xml') return $short ? $page : 'sitemap.php';
     if ($page === 'updates') return $slug === '' ? ($short ? 'updates' : 'updates.php') : ($short ? "updates-$slug" : "updates.php?k=$slug");
+    if ($page === 'book') return $slug === '' ? ($short ? 'book' : 'book.php') : ($short ? "book-$slug" : "book.php?k=$slug");
     if ($page === 'share') return $short ? "share-$slug" : "share.php?d=$slug";
     return $slug === '' ? ($short ? $page : "$page.php") : ($short ? "card-$slug" : "cards.php?c=$slug");
 }
 
-const LINK_PAGES = ['' => ['My website', 'globe'], '#about' => ['About me', 'user'], '#resume' => ['Resume', 'file-text'], '#work' => ['My work', 'briefcase'], '#blog' => ['Blog', 'pencil'], '#contact' => ['Contact form', 'message-square'], 'cards' => ['My digital cards', 'id-card'], 'services' => ['My services', 'layers'], 'products' => ['My products', 'shopping-bag'], 'updates' => ['Get my updates', 'megaphone']];
+const LINK_PAGES = ['' => ['My website', 'globe'], '#about' => ['About me', 'user'], '#resume' => ['Resume', 'file-text'], '#work' => ['My work', 'briefcase'], '#blog' => ['Blog', 'pencil'], '#contact' => ['Contact form', 'message-square'], 'cards' => ['My digital cards', 'id-card'], 'services' => ['My services', 'layers'], 'products' => ['My products', 'shopping-bag'], 'updates' => ['Get my updates', 'megaphone'], 'book' => ['Book a call', 'calendar-clock']];
 
 /** Where a link on the links page goes. */
 function link_target(array $l): string
 {
     if ($l['kind'] === 'heading') return '';
-    if ($l['kind'] === 'page') return in_array($l['page'], ['cards', 'services', 'products', 'updates'], true) ? page_link($l['page']) : './' . $l['page'];
+    if ($l['kind'] === 'page') return in_array($l['page'], ['cards', 'services', 'products', 'updates', 'book'], true) ? page_link($l['page']) : './' . $l['page'];
     return safe_url($l['url']);
 }
 

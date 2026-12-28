@@ -1,4 +1,5 @@
 /* Turns a business card on the page into a picture or a print-ready PDF. Everything happens on the visitor's device. */
+const say2 = (s) => (typeof T === 'undefined' ? s : T(s)); // the website may be in another language
 const CardArt = (() => {
   const root = new URL('../../', document.currentScript.src).href;
   const asData = async (url) => {
@@ -60,11 +61,11 @@ const CardArt = (() => {
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-dl]'); if (!b) return;
   const card = b.closest('[data-card]'), side = (s) => card.querySelector(`svg[data-side=${s}]`), say = card.querySelector('[role=status]'), name = card.dataset.card;
-  b.disabled = true; if (say) say.textContent = 'Preparing your card…';
+  b.disabled = true; if (say) say.textContent = say2('Preparing your card…');
   try {
     if (b.dataset.dl === 'pdf') CardArt.save(await CardArt.pdf([side('front'), side('back')], name), `${name}.pdf`);
     else CardArt.save(await CardArt.blob(await CardArt.draw(side(b.dataset.dl), 2126), 'image/png'), `${name}-${b.dataset.dl}.png`);
-    if (say) say.textContent = 'Downloaded.';
-  } catch { if (say) say.textContent = 'The card could not be prepared. Check your connection and try again.'; }
+    if (say) say.textContent = say2('Downloaded.');
+  } catch { if (say) say.textContent = say2('The card could not be prepared. Check your connection and try again.'); }
   b.disabled = false;
 });

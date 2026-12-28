@@ -45,7 +45,7 @@ function item_meta(string $kind, array $x): array
     $about = $kind === 'post' ? ($x['excerpt'] ?: $x['body']) : ($x['summary'] ?: $x['body']);
     if (mb_strlen(plain($about)) < 80 && plain($about) !== plain($x['body'])) $about = rtrim(plain($about), ' .') . '. ' . plain(preg_replace('/^#+.*$/m', '', $x['body'])); // a very short summary is filled up from the page
     if (trim($about) === '') $about = $x['title'] . ", from $me" . ($kind === 'project' ? '.' : '. Ask for a price and get a quotation.');
-    $extra = ['service' => ' Ask for a quote on WhatsApp.', 'product' => ' Give your budget and ask for a quotation.'][$kind] ?? '';
+    $extra = ['service' => 'Ask for a quote on WhatsApp.', 'product' => 'Give your budget and ask for a quotation.'][$kind] ?? ''; $extra = $extra ? ' ' . tt($extra) : ''; $in = $in ? ' ' . tt(trim($in)) : '';
     $auto = snippet($about); if ($extra && mb_strlen($auto . $extra) <= 158) $auto .= $extra;
     return ['kind' => $kind, 'id' => (int) $x['id'], 'name' => $x['title'], 'path' => page_link($kind, $x['slug']), 'image' => $x['image'] ?? '',
         'title' => $x['seo_title'] ?: ($kind === 'service' ? fit_title("{$x['title']}$in | $me", "{$x['title']}$in", "{$x['title']} | $me", $x['title']) : fit_title("{$x['title']} | $me", $x['title'])),
@@ -71,6 +71,7 @@ function site_pages(): array
     $o = fn(string $k, string $n, string $path, string $t, string $d, string $c = '') => ['kind' => $k, 'id' => 0, 'name' => $n, 'path' => $path, 'title' => $t, 'desc' => $d, 'image' => '', 'changed' => $c];
     array_unshift($p, $o('home', 'Home', '', setting('seo_title', $me), setting('seo_desc'), $last));
     try {
+        if (book_on()) $p[] = $o('book', 'Book a call', page_link('book'), "Book a call | $me", "Choose a day and time to talk with $me about your website, software or design project.");
         if (val('SELECT COUNT(*) FROM {links} WHERE live=1')) $p[] = links_meta();
         $cards = rows('SELECT * FROM {cards} WHERE live=1 ORDER BY sort, id');
         if (count($cards) > 1) $p[] = $o('cards', 'Digital cards', page_link('cards'), "$me | Digital cards", 'My business cards. Save my contact or download a card.');

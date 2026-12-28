@@ -101,6 +101,13 @@ function modules(): array
             ],
             'list' => ['subject', 'to_name', 'to_org', 'letter_date', 'status'], 'search' => ['subject', 'to_name', 'to_org', 'body'], 'filters' => ['status']],
 
+        'bookings' => ['title' => 'Booked calls', 'one' => 'call', 'group' => 'Plan', 'icon' => 'phone', 'order' => "start_at<NOW(), IF(start_at<NOW(),NULL,start_at), start_at DESC", 'detail' => 'lead', 'intro' => 'Calls people booked on your website, and calls you add yourself.',
+            'fields' => [
+                'name' => ['text', 'Name', ['req' => 1, 'people' => 1]], 'phone' => ['tel', 'Phone'], 'email' => ['email', 'Email'], 'start_at' => ['datetime', 'When', ['req' => 1]], 'minutes' => ['number', 'Minutes', ['default' => 30]], 'how' => ['text', 'How', ['default' => 'WhatsApp call']],
+                'topic' => ['textarea', 'What it is about', ['rows' => 3]], 'status' => ['select', 'Status', ['options' => ['confirmed' => 'Booked', 'done' => 'Done', 'cancelled' => 'Cancelled']]], 'notes' => ['textarea', 'My notes', ['rows' => 3]],
+            ],
+            'hidden' => ['token' => "VARCHAR(40) NOT NULL DEFAULT ''", 'ip' => "VARCHAR(45) NOT NULL DEFAULT ''"], 'list' => ['name', 'start_at', 'how', 'phone', 'status'], 'search' => ['name', 'phone', 'email', 'topic'], 'filters' => ['status']],
+
         // ---------- Money ----------
         'expenses' => ['title' => 'Spending', 'one' => 'expense', 'group' => 'Money', 'icon' => 'wallet', 'order' => 'spent_on DESC, id DESC',
             'fields' => [
@@ -324,6 +331,8 @@ function modules(): array
                 'title' => ['text', 'Project', ['req' => 1]], 'category' => ['select', 'Category', ['options' => ['Web Development', 'Software', 'Graphic Design', 'Branding']]],
                 'client' => ['text', 'Client'], 'year' => ['text', 'Year'], 'image' => ['image', 'Header image', ['hint' => 'Shown across the top of the project page. A wide picture looks best.']], 'gallery' => ['images', 'More pictures'],
                 'summary' => ['text', 'One-line summary'], 'body' => ['textarea', 'Project brief', ['rows' => 8, 'hint' => 'What the client needed and what you did. ## for headings, **bold**, - lists']], 'tools' => ['text', 'Tools used', ['hint' => 'Separate with commas']],
+                'challenge' => ['textarea', 'The problem', ['rows' => 4, 'hint' => 'What was not working for the client before']], 'solution' => ['textarea', 'What I did', ['rows' => 5]], 'results' => ['textarea', 'Results', ['rows' => 3, 'hint' => 'One per line: number | what it means, e.g. 40% | more orders']],
+                'quote' => ['textarea', 'What the client said', ['rows' => 3]], 'quote_by' => ['text', 'Who said it', ['hint' => 'Name and role']],
                 'link' => ['url', 'Project website', ['hint' => 'Opens in a new tab']], 'slug' => ['slug', 'Web address', ['hint' => 'Made from the title if left empty']], 'seo_title' => ['text', 'Title in Google', ['hint' => 'Leave empty and one is made for you', 'count' => 60]], 'seo_desc' => ['textarea', 'Description in Google', ['rows' => 2, 'hint' => 'Leave empty to use the summary', 'count' => 160]], 'sort' => ['number', 'Order'], 'live' => ['checkbox', 'Show on website', ['default' => 1]],
             ],
             'hidden' => ['updated_at' => 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'],
@@ -349,7 +358,7 @@ function modules(): array
             'list' => ['name', 'role', 'quote', 'live'], 'search' => ['name', 'quote'], 'filters' => []],
         'posts' => ['title' => 'Blog', 'one' => 'post', 'group' => 'Website', 'icon' => 'pencil', 'order' => 'published_on DESC, id DESC', 'public' => 1,
             'fields' => [
-                'title' => ['text', 'Title', ['req' => 1]], 'slug' => ['slug', 'Web address', ['hint' => 'Made from the title if left empty']], 'published_on' => ['date', 'Date', ['default' => 'today']],
+                'title' => ['text', 'Title', ['req' => 1]], 'slug' => ['slug', 'Web address', ['hint' => 'Made from the title if left empty']], 'published_on' => ['date', 'Date', ['default' => 'today', 'hint' => 'Choose a later day and it appears by itself on that day']], 'topic' => ['text', 'Topic', ['suggest' => 'posts', 'hint' => 'Articles on the same topic are linked to each other']],
                 'image' => ['image', 'Cover image'], 'excerpt' => ['textarea', 'Summary', ['rows' => 2]],
                 'body' => ['textarea', 'Article', ['rows' => 18, 'hint' => '## for headings, **bold**, - lists, [text](https://link)']], 'seo_title' => ['text', 'Title in Google', ['hint' => 'Leave empty and one is made for you', 'count' => 60]], 'seo_desc' => ['textarea', 'Description in Google', ['rows' => 2, 'hint' => 'Leave empty to use the summary', 'count' => 160]], 'live' => ['checkbox', 'Published'],
             ],
