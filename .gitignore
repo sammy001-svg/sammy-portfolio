@@ -1,7 +1,12 @@
 # Passwords and keys: created by install.php on each server
-public_html/config/config.php
+config.php
 
 # Private files and uploads
+/uploads/*
+!/uploads/.htaccess
+/storage/**
+!/storage/**/
+!/storage/**/.htaccess
 public_html/uploads/*
 !public_html/uploads/.htaccess
 public_html/storage/**

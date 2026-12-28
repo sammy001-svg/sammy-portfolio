@@ -13,6 +13,7 @@ function store_upload(array $f, bool $private, bool $allowPdf = false): string
     if (!is_uploaded_file($f['tmp_name'])) throw new RuntimeException('Invalid upload.');
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
     $dir = ROOT . ($private ? '/storage/private/' : '/uploads/');
+    if (!is_dir($dir)) @mkdir($dir, 0755, true);
     $name = bin2hex(random_bytes(16));
     if ($mime === 'application/pdf' && $allowPdf) {
         if (!move_uploaded_file($f['tmp_name'], $dir . "$name.pdf")) throw new RuntimeException('The file could not be saved. Check folder permissions.');

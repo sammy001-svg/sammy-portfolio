@@ -9,10 +9,10 @@ PHP 8.1+ and MySQL. No other software is needed.
 
 ## Put it on cPanel
 1. **MySQL Databases**: create a database and a user, then add the user to the database with **All privileges**.
-2. **File Manager**: open `public_html`, upload `sammy-website.zip`, and extract it there. Turn on "Show hidden files" and check that `.htaccess` is there. Delete the zip afterwards.
+2. **File Manager**: open `public_html`, upload `sammy-website.zip`, and extract it there. Turn on "Show hidden files" and check that `.htaccess` is there. Delete the zip afterwards. `index.php` must be directly inside your web folder, not in a second `public_html` inside it. Never upload `config/config.php` or the `before-...`, `previous-...` and `second-design` folders from your computer.
 3. **Select PHP Version**: choose 8.1 or newer. Make sure `pdo_mysql`, `mbstring`, `fileinfo`, `gd`, `curl` and `openssl` are ticked.
 4. **SSL/TLS Status**: run AutoSSL so the site opens with https. Do this before you sign in.
-5. Open your domain straight away. The setup page appears once; enter the database details and choose your login.
+5. Open your domain straight away. The setup page appears once; enter the database details and choose your login. If it says a folder is missing or locked, create that folder in File Manager, or set its permissions to 755, and reload.
 6. **Cron Jobs**: every 5 minutes, run the command shown in the office under Settings, Reminders. It sends your reminders by email and SMS. Without it, they are only sent while the office is open.
 7. **Email Accounts**: create a mailbox, then enter it in the office under Settings, Email, and press "Save and send me a test".
 

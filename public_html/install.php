@@ -5,13 +5,22 @@ require __DIR__ . '/app/schema.php';
 if (config()) { http_response_code(404); exit('Not found.'); }
 start_session();
 $err = [];
+// Uploads often leave empty folders behind, so make the ones that are missing and open the ones that are locked.
+$folders = [];
+foreach (['config', 'uploads', 'storage', 'storage/private', 'storage/shared', 'storage/og'] as $dir) {
+    $path = __DIR__ . '/' . $dir;
+    if (!is_dir($path)) @mkdir($path, 0755, true);
+    if (is_dir($path) && !is_writable($path)) { @chmod($path, 0755); clearstatcache(); }
+    if (!is_dir($path)) $folders[] = "The folder $dir is missing. Create it in File Manager, next to install.php" . (str_contains($dir, '/') ? ', inside storage.' : '.');
+    elseif (!is_writable($path)) $folders[] = "The folder $dir is locked (its permissions are " . substr(sprintf('%o', (int) fileperms($path)), -3) . '). In File Manager, right-click it, choose Change Permissions and set 755.';
+}
 $checks = [
     'PHP 8.1 or newer (this server has ' . PHP_VERSION . ')' => PHP_VERSION_ID >= 80100,
     'PDO MySQL extension' => extension_loaded('pdo_mysql'),
     'mbstring extension' => extension_loaded('mbstring'),
     'fileinfo extension' => extension_loaded('fileinfo'),
     'GD extension (for photos)' => extension_loaded('gd'),
-    'config, uploads and storage folders are writable' => is_writable('config') && is_writable('uploads') && is_writable('storage/private'),
+    'config, uploads and storage folders are writable' => !$folders,
 ];
 $ready = !in_array(false, $checks, true);
 $in = fn(string $k, string $d = '') => is_string($_POST[$k] ?? null) ? trim($_POST[$k]) : $d;
@@ -62,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ready) {
 <h1>Set up your website</h1>
 <p class="muted">You do this once. The page switches itself off afterwards.</p>
 <ul class="checks"><?php foreach ($checks as $l => $ok): ?><li class="<?= $ok ? 'ok' : 'bad' ?>"><?= icon($ok ? 'check' : 'x') . e($l) ?></li><?php endforeach ?></ul>
-<?php foreach ($err as $m): ?><p class="flash bad" role="alert"><?= e($m) ?></p><?php endforeach ?>
+<?php foreach ([...$folders, ...$err] as $m): ?><p class="flash bad" role="alert"><?= e($m) ?></p><?php endforeach ?>
 <?php if ($ready): ?>
 <form method="post" class="form"><?= csrf_field() ?>
 <h2>Database</h2>

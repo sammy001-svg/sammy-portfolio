@@ -8,6 +8,7 @@ RewriteEngine On
 # Private folders are never served, whatever is inside them.
 RewriteRule ^(app|config|storage)(/|$) - [F,L]
 RewriteRule (^|/)\.(?!well-known) - [F,L]
+RewriteRule ^(before-|previous-|second-design) - [F,L]
 # Short addresses to share: /links, /cards, /services, /products and /card-your-name
 RewriteRule ^(links|cards|site-map|services|products)$ $1.php [L]
 # A page for each service, project and article, the pictures for shared links, and the files search engines ask for
@@ -27,7 +28,7 @@ RewriteRule ^card-([a-z0-9-]+)$ cards.php?c=$1 [L,QSA]
 
 ErrorDocument 404 /404.php
 
-<FilesMatch "\.(sql|md|log|bak|ini|zip)$">
+<FilesMatch "\.(sql|md|log|bak|ini|zip|bat)$">
 Require all denied
 </FilesMatch>
 
