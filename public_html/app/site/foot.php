@@ -1,0 +1,1 @@
+<footer class="foot"><?= $mark ?><strong><?= e($name) ?></strong><p><?= e(setting('footer')) ?></p><p>© <?= date('Y') ?> <?= e(setting('company') ?: $name) ?></p><p class="fl"><a href="./">Home</a><a href="<?= page_link('updates') ?>">Get my updates</a><a href="<?= page_link('site-map') ?>">Site map</a></p></footer>

@@ -1,0 +1,22 @@
+# Passwords and keys: created by install.php on each server
+public_html/config/config.php
+
+# Private files and uploads
+public_html/uploads/*
+!public_html/uploads/.htaccess
+public_html/storage/**
+!public_html/storage/**/
+!public_html/storage/**/.htaccess
+
+# Backups, old versions and packages
+/before-*/
+/previous-*/
+/second-design/
+*.sql
+*.zip
+*.log
+
+# Computer files
+.vscode/
+.DS_Store
+Thumbs.db

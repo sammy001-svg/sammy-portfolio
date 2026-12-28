@@ -1,0 +1,5 @@
+<?php /** Address of a public page, with copy, QR code and open. Needs $path; $say is text to send with it. */ $u = base_url() . '/' . $path; ?>
+<section class="card sharebar"><details class="qrd"><summary aria-label="Show QR code"><?= icon('qr-code') ?></summary><div class="qrp"><?= qr_svg($u, 'QR code for this page') ?><small>Scan to open</small></div></details>
+<div><b>Share this address</b><a href="../<?= e($path) ?>" target="_blank"><?= e(preg_replace('~^https?://~', '', $u)) ?></a></div>
+<button class="btn" type="button" data-copy="<?= e($u) ?>"><?= icon('copy') ?><span>Copy</span></button><a class="btn" href="https://wa.me/?text=<?= rawurlencode(trim(($say ?? '') . "\n$u")) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?>Send</a><a class="btn" href="../<?= e($path) ?>" target="_blank"><?= icon('external-link') ?>Open</a></section>
+<?php if (str_contains($u, '//localhost') || str_contains($u, '//127.')): ?><p class="flash warn"><?= icon('circle-alert') ?>This address only works on this computer. Once the site is on your domain, the address and the QR codes change to it by themselves.</p><?php endif ?>

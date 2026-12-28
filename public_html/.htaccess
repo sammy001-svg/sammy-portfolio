@@ -1,0 +1,56 @@
+Options -Indexes
+DirectoryIndex index.php
+AddType image/svg+xml .svg
+AddType font/woff2 .woff2
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Private folders are never served, whatever is inside them.
+RewriteRule ^(app|config|storage)(/|$) - [F,L]
+RewriteRule (^|/)\.(?!well-known) - [F,L]
+# Short addresses to share: /links, /cards, /services, /products and /card-your-name
+RewriteRule ^(links|cards|site-map|services|products)$ $1.php [L]
+# A page for each service, project and article, the pictures for shared links, and the files search engines ask for
+RewriteRule ^(service|product|project)-([a-z0-9-]+)$ $1.php?s=$2 [L]
+RewriteRule ^blog-([a-z0-9-]+)$ post.php?s=$1 [L]
+RewriteRule ^og-([a-z0-9-]+)\.jpg$ og.php?k=$1 [L]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^robots\.txt$ sitemap.php?show=robots [L]
+RewriteRule ^([a-f0-9]{32})\.txt$ sitemap.php?show=key&k=$1 [L]
+RewriteRule ^updates$ updates.php [L]
+RewriteRule ^updates-([a-z0-9]+)$ updates.php?k=$1 [L]
+RewriteRule ^share-([a-f0-9]{28})$ share.php?d=$1 [L,QSA]
+RewriteRule ^card-([a-z0-9-]+)$ cards.php?c=$1 [L]
+</IfModule>
+
+ErrorDocument 404 /404.php
+
+<FilesMatch "\.(sql|md|log|bak|ini|zip)$">
+Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+<FilesMatch "^(sw\.js|offline\.html)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# Faster pages: smaller text files, and design files kept by the browser (their address changes when they change)
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript text/javascript application/json application/manifest+json application/ld+json image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType text/css "access plus 1 month"
+ExpiresByType text/javascript "access plus 1 month"
+ExpiresByType application/javascript "access plus 1 month"
+ExpiresByType image/svg+xml "access plus 1 week"
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType image/jpeg "access plus 1 month"
+ExpiresByType image/png "access plus 1 month"
+ExpiresByType image/webp "access plus 1 month"
+</IfModule>

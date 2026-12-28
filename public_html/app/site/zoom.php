@@ -1,0 +1,1 @@
+<dialog id="zoom" aria-label="Pictures"><button class="key" data-step="-1" aria-label="Previous picture"><?= icon('chevron-left') ?></button><img src="data:," alt=""><button class="key" data-step="1" aria-label="Next picture"><?= icon('chevron-right') ?></button><form method="dialog"><button class="key close" aria-label="Close"><?= icon('x') ?></button></form></dialog>
